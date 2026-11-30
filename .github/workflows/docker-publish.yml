@@ -49,15 +49,25 @@ jobs:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+          GHCR_USERNAME: daeunlee1125
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           install -m 700 -d ~/.ssh
-          
+
           printf '%s\n' "$EC2_PRIVATE_KEY" > ~/.ssh/observer-actions
           chmod 600 ~/.ssh/observer-actions
-          
+
           printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          
+
+          printf '%s\n' "$GHCR_TOKEN" | ssh -T \
+            -i ~/.ssh/observer-actions \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            ubuntu@"$EC2_HOST" \
+            "sudo -n docker --config /root/.docker-observer login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
+
           ssh -T \
             -i ~/.ssh/observer-actions \
             -o IdentitiesOnly=yes \
@@ -65,10 +75,12 @@ jobs:
             -o BatchMode=yes \
             ubuntu@"$EC2_HOST" 'bash -se' <<'REMOTE'
           cd /opt/observer
-          
-          sudo -n docker compose pull backend
-          sudo -n docker compose up -d --no-deps backend
-          
+
+          trap 'sudo -n docker --config /root/.docker-observer logout ghcr.io || true' EXIT
+
+          sudo -n docker --config /root/.docker-observer compose pull backend
+          sudo -n docker --config /root/.docker-observer compose up -d --no-deps backend
+
           for i in $(seq 1 20); do
             if curl -fsS --max-time 3 \
               -X POST http://127.0.0.1:8080/api/auth/check-loginId \
@@ -80,7 +92,7 @@ jobs:
             fi
             sleep 3
           done
-          
+
           echo "Deployment health check failed"
           sudo -n docker compose logs --tail=80 backend
           exit 1
