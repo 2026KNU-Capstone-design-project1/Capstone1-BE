@@ -28,9 +28,17 @@ public class ClaudeClient {
     }
 
     public String analyze(String systemPrompt, String historyJson) {
+        return analyze(systemPrompt, historyJson, MAX_OUTPUT_TOKENS);
+    }
+
+    public String analyze(
+            String systemPrompt,
+            String historyJson,
+            long maxOutputTokens
+    ) {
         MessageCreateParams params = MessageCreateParams.builder()
                 .model(model)
-                .maxTokens(MAX_OUTPUT_TOKENS)
+                .maxTokens(maxOutputTokens)
                 .thinking(ThinkingConfigDisabled.builder().build())
                 .outputConfig(OutputConfig.builder()
                         .effort(OutputConfig.Effort.LOW)

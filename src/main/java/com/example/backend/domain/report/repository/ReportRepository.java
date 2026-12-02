@@ -16,6 +16,7 @@ public interface ReportRepository extends JpaRepository<Report, Long>
             String getRiskLevel();
             String getAnalysisPeriod();
             Long getIncludedRiskCount();
+            String getCreatedAt();
     }
 
     @Query(value = """
@@ -30,7 +31,8 @@ public interface ReportRepository extends JpaRepository<Report, Long>
                              || '~' ||
                              to_char(month.start_at - interval '1 day', 'YYYY.MM.DD')
                         END AS "analysisPeriod",
-                   CASE WHEN r.report_type = 'COLLECTION' THEN linked.risk_count END AS "includedRiskCount"
+                   CASE WHEN r.report_type = 'COLLECTION' THEN linked.risk_count END AS "includedRiskCount",
+                   to_char(r.created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS"+09:00"') AS "createdAt"
             FROM reports r CROSS JOIN LATERAL (
                 SELECT date_trunc('month', r.created_at AT TIME ZONE 'Asia/Seoul') AS start_at
             ) month
@@ -80,6 +82,36 @@ public interface ReportRepository extends JpaRepository<Report, Long>
         java.util.Optional<CollectionDetailRow> findCollectionDetail(
                 @org.springframework.data.repository.query.Param("reportId")
                 Long reportId
+        );
+
+        @Query("""
+            SELECT new com.example.backend.domain.report.repository.MonthlyRiskRow(report, risk, zone.name)
+            FROM Report report
+            JOIN ReportRiskIssue link ON link.reportId = report.id
+            JOIN RiskIssue risk ON risk.id = link.riskIssueId
+            LEFT JOIN Facility facility ON facility.id = risk.facilityId
+            LEFT JOIN facility.zone zone
+            WHERE report.reportType = 'INDIVIDUAL'
+              AND report.createdAt >= :from AND report.createdAt < :to
+            ORDER BY report.createdAt DESC, report.id DESC
+            """)
+        List<MonthlyRiskRow> findIndividualRisksCreatedBetween(
+                @org.springframework.data.repository.query.Param("from")
+                java.time.OffsetDateTime from,
+                @org.springframework.data.repository.query.Param("to")
+                java.time.OffsetDateTime to
+        );
+
+        @Query("""
+            SELECT count(report) > 0 FROM Report report
+            WHERE report.reportType = 'COLLECTION'
+              AND report.createdAt >= :from AND report.createdAt < :to
+            """)
+        boolean existsCollectionCreatedBetween(
+                @org.springframework.data.repository.query.Param("from")
+                java.time.OffsetDateTime from,
+                @org.springframework.data.repository.query.Param("to")
+                java.time.OffsetDateTime to
         );
 
         @Query(value = """

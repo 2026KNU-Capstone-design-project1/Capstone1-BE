@@ -654,11 +654,12 @@ public class AiResultSaveService {
             return null;
         }
 
-        return switch (value.trim()) {
+        // 공백 무시: "추가 확인 필요"와 "추가확인필요"를 같은 값으로 처리
+        return switch (value.replaceAll("\\s", "")) {
             case "상", "HIGH" -> RiskLevel.HIGH;
             case "중", "MEDIUM" -> RiskLevel.MEDIUM;
             case "하", "LOW" -> RiskLevel.LOW;
-            case "미확정", "추가 확인 필요", "UNDETERMINED" -> null;
+            case "미확정", "추가확인필요", "UNDETERMINED" -> RiskLevel.UNDETERMINED;
             default -> throw invalidResponse(
                     "지원하지 않는 위험 등급: " + value
             );

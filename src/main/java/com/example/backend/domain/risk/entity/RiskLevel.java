@@ -4,5 +4,6 @@ public enum RiskLevel
 {
     LOW,
     MEDIUM,
-    HIGH
+    HIGH,
+    UNDETERMINED
 }

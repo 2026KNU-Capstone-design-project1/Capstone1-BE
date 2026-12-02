@@ -7,6 +7,9 @@ spring:
         password: ${DB_PASSWORD}
         url: ${DB_URL}
         username: ${DB_USERNAME}
+        hikari:
+            maximum-pool-size: 3
+            minimum-idle: 1
     jpa:
         hibernate:
             ddl-auto: update
