@@ -101,6 +101,24 @@ public class ReportService {
         return toResponse(saved, risk);
     }
 
+    @Transactional
+    public Long saveCollection(
+            String title,
+            String detailPayload,
+            java.time.OffsetDateTime createdAt,
+            List<Long> riskIds
+    ) {
+        Report saved = reportRepository.save(
+                Report.collection(title, detailPayload, createdAt)
+        );
+
+        linkRepository.saveAll(riskIds.stream()
+                .map(riskId -> new ReportRiskIssue(saved.getId(), riskId))
+                .toList());
+
+        return saved.getId();
+    }
+
     public List<ReportResponse> getIndividualReports()
     {
         List<Long> reportIds =

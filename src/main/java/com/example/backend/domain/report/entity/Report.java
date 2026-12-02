@@ -2,6 +2,9 @@ package com.example.backend.domain.report.entity;
 
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
@@ -32,6 +35,16 @@ public class Report
     @Column(name = "legal_basis", columnDefinition = "VARCHAR")
     private String legalBasis;
 
+    @Column(name = "report_type", nullable = false, length = 20)
+    private String reportType = "INDIVIDUAL";
+
+    @Column(name = "title")
+    private String title;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "detail_payload", columnDefinition = "jsonb")
+    private String detailPayload;
+
     @Column(
             name = "created_at",
             updatable = false,
@@ -55,6 +68,19 @@ public class Report
         this.riskContent = riskContent;
         this.safetyStep = safetyStep;
         this.legalBasis = legalBasis;
+    }
+
+    public static Report collection(
+            String title,
+            String detailPayload,
+            OffsetDateTime createdAt
+    ) {
+        Report report = new Report();
+        report.reportType = "COLLECTION";
+        report.title = title;
+        report.detailPayload = detailPayload;
+        report.createdAt = createdAt;
+        return report;
     }
 
     @PrePersist
