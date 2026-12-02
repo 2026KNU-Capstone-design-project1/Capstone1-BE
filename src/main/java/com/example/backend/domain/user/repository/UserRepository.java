@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByLoginId(String loginId);
 
+    List<User> findByRoleIgnoreCaseOrderByIdAsc(String role);
+
     @Query(value = """
     SELECT name from users
         where login_Id=:loginId
