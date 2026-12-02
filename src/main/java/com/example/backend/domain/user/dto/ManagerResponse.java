@@ -1,4 +1,4 @@
 package com.example.backend.domain.user.dto;
 
-public class ManagerResponse {
+public record ManagerResponse(Long id, String loginId, String name, String email) {
 }
