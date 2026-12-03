@@ -32,6 +32,12 @@ cloud:
         video: videos
     region:
       static: ${AWS_REGION:ap-southeast-2}
+
+coolsms:
+  api-key: ${COOLSMS_API_KEY:}
+  api-secret: ${COOLSMS_API_SECRET:}
+  sender: ${COOLSMS_SENDER:}
+
 anthropic:
   model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
 

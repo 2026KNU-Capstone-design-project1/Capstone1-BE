@@ -1,6 +1,7 @@
 package com.example.backend.domain.AI.service;
 
 import com.example.backend.domain.AI.dto.AiRequests;
+import com.example.backend.domain.alert.HighRiskDetectedEvent;
 import com.example.backend.domain.history.entity.RiskHistory;
 import com.example.backend.domain.report.entity.Report;
 import com.example.backend.domain.report.entity.ReportRiskIssue;
@@ -10,6 +11,7 @@ import com.example.backend.domain.risk.entity.RiskIssue;
 import com.example.backend.domain.risk.entity.RiskLevel;
 import com.example.backend.domain.risk.repository.RiskHistoryRepository;
 import com.example.backend.domain.risk.repository.RiskRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -34,6 +36,7 @@ public class AiResultSaveService {
     private final RiskHistoryRepository historyRepository;
     private final ReportRepository reportRepository;
     private final ReportRiskIssueRepository linkRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AiResultSaveService(
             NamedParameterJdbcTemplate jdbc,
@@ -41,7 +44,8 @@ public class AiResultSaveService {
             RiskRepository riskRepository,
             RiskHistoryRepository historyRepository,
             ReportRepository reportRepository,
-            ReportRiskIssueRepository linkRepository
+            ReportRiskIssueRepository linkRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
@@ -49,6 +53,7 @@ public class AiResultSaveService {
         this.historyRepository = historyRepository;
         this.reportRepository = reportRepository;
         this.linkRepository = linkRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public record SavedItem(
@@ -219,6 +224,18 @@ public class AiResultSaveService {
                         frameId
                 ));
             }
+        }
+
+        List<Long> newRiskIds = savedItems.stream()
+                .filter(item -> !item.alreadySaved())
+                .map(SavedItem::riskId)
+                .toList();
+
+        if (!newRiskIds.isEmpty()) {
+            eventPublisher.publishEvent(new HighRiskDetectedEvent(
+                    request.facilityId(),
+                    newRiskIds
+            ));
         }
 
         boolean alreadySaved = !savedItems.isEmpty()
