@@ -218,6 +218,7 @@ public class ReportService {
                 report.getReportId(),
                 "COLLECTION",
                 report.getTitle(),
+                report.getSiteName(),
                 report.getAnalysisPeriod(),
                 report.getIncludedRiskCount(),
                 content

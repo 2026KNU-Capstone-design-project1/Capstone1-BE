@@ -54,6 +54,7 @@ public interface ReportRepository extends JpaRepository<Report, Long>
         {
             Long getReportId();
             String getTitle();
+            String getSiteName();
             String getAnalysisPeriod();
             Long getIncludedRiskCount();
             String getDetailPayload();
@@ -62,6 +63,17 @@ public interface ReportRepository extends JpaRepository<Report, Long>
         @Query(value = """
             SELECT r.id AS "reportId",
                    r.title AS "title",
+                   (
+                       SELECT site.name
+                       FROM report_risk_issues link
+                       JOIN risks_issue risk ON risk.id = link.risk_issue_id
+                       JOIN facilities facility ON facility.id = risk.facility_id
+                       JOIN zones zone ON zone.id = facility.zone_id
+                       JOIN sites site ON site.id = zone.site_id
+                       WHERE link.report_id = r.id
+                       ORDER BY link.id
+                       LIMIT 1
+                   ) AS "siteName",
                    to_char(month_start.value - interval '1 month', 'YYYY.MM.DD')
                        || '~' ||
                    to_char(month_start.value - interval '1 day', 'YYYY.MM.DD')
