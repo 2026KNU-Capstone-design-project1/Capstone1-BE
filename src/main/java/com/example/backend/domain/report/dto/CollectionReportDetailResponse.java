@@ -6,6 +6,7 @@ public record CollectionReportDetailResponse(
         Long reportId,
         String reportType,
         String title,
+        String siteName,
         String analysisPeriod,
         Long includedRiskCount,
         JsonNode content
