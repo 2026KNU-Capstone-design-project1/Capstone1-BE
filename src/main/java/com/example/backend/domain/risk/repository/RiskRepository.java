@@ -5,12 +5,26 @@ import com.example.backend.domain.risk.entity.RiskIssue;
 import java.util.List;
 
 import com.example.backend.domain.worker.dto.RiskSum;
+import com.example.backend.domain.worker.dto.WorkerRiskResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RiskRepository extends JpaRepository<RiskIssue, Long>
 {
+    @Query("""
+            SELECT new com.example.backend.domain.worker.dto.WorkerRiskResponse(
+                risk.id, risk.hazard, zone.name, facility.name, risk.riskLevel
+            )
+            FROM RiskIssue risk
+            JOIN User assignee ON assignee.id = risk.userId
+            LEFT JOIN Facility facility ON facility.id = risk.facilityId
+            LEFT JOIN facility.zone zone
+            WHERE assignee.loginId = :loginId
+            ORDER BY risk.id DESC
+            """)
+    List<WorkerRiskResponse> findAssignedRisks(@Param("loginId") String loginId);
+
     interface RiskListView {
         RiskIssue getRisk();
         String getFacilityName();
