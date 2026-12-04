@@ -5,12 +5,13 @@ import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 public final class VideoDtos {
 
     private VideoDtos() {}
 
-    public record FacilityOption(Long id, String name) {}
+    public record FacilityOption(Long id, String name, String engName) {}
 
     public record ZoneOption(
             Long id,
@@ -23,6 +24,22 @@ public final class VideoDtos {
             Long videoId,
             Long siteId,
             String status
+    ) {}
+
+    public record AnalysisRiskIssue(
+            Long riskId,
+            String hazard,
+            String riskLevel,
+            String riskType,
+            String imageUrl,
+            Map<String, Double> bbox
+    ) {}
+
+    public record AnalysisResponse(
+            Long videoId,
+            String status,
+            String analysisError,
+            List<AnalysisRiskIssue> riskIssues
     ) {}
 
     public record BatchItem(

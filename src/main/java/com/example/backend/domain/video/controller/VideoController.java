@@ -148,6 +148,14 @@ public class VideoController {
         return service.getVideo(loginId, videoId);
     }
 
+    @GetMapping("/{videoId}/analysis")
+    public VideoDtos.AnalysisResponse getAnalysis(
+            @AuthenticationPrincipal String loginId,
+            @PathVariable("videoId") @Positive Long videoId
+    ) {
+        return service.getAnalysis(loginId, videoId);
+    }
+
     @PostMapping("/{videoId}/analysis")
     public ResponseEntity<VideoDtos.UploadResponse> retry(
             @AuthenticationPrincipal String loginId,

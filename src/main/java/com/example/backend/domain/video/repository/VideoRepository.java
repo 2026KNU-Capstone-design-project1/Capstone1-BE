@@ -1,11 +1,14 @@
 package com.example.backend.domain.video.repository;
 
 import com.example.backend.domain.video.dto.VideoDtos.FolderItem;
+import com.example.backend.domain.video.dto.VideoDtos.AnalysisRiskIssue;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.sql.Types;
 import java.time.LocalDate;
@@ -17,9 +20,11 @@ import java.util.Map;
 public class VideoRepository {
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final ObjectMapper objectMapper;
 
-    public VideoRepository(NamedParameterJdbcTemplate jdbc) {
+    public VideoRepository(NamedParameterJdbcTemplate jdbc, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
+        this.objectMapper = objectMapper;
     }
 
     public record Target(
@@ -35,7 +40,8 @@ public class VideoRepository {
             String zoneName,
             Long siteId,
             Long facilityId,
-            String facilityName
+            String facilityName,
+            String facilityEngName
     ) {}
 
     public record VideoRow(
@@ -102,7 +108,8 @@ public class VideoRepository {
                        z.name AS zone_name,
                        z.site_id,
                        f.id AS facility_id,
-                       f.name AS facility_name
+                       f.name AS facility_name,
+                       f.eng_name AS facility_eng_name
                 FROM zones z
                 JOIN sites s ON s.id = z.site_id
                 JOIN users u ON u.login_id = :loginId
@@ -117,7 +124,8 @@ public class VideoRepository {
                         rs.getString("zone_name"),
                         rs.getLong("site_id"),
                         rs.getObject("facility_id", Long.class),
-                        rs.getString("facility_name")
+                        rs.getString("facility_name"),
+                        rs.getString("facility_eng_name")
                 )
         );
     }
@@ -381,6 +389,30 @@ public class VideoRepository {
                         rs.getLong("risk_count"),
                         rs.getLong("high_count"),
                         rs.getLong("unresolved_count")
+                )
+        );
+    }
+
+    public List<AnalysisRiskIssue> findAnalysisRisks(Long videoId) {
+        return jdbc.query(
+                """
+                SELECT DISTINCT r.id, r.hazard, r.risk_level,
+                                r.risk_type, r.image_url, r.bbox
+                FROM risk_frames frame
+                JOIN risk_detections d ON d.risk_frame_id = frame.id
+                JOIN risks_issue r ON r.id = d.risk_issue_id
+                WHERE frame.video_id = :videoId
+                ORDER BY r.id
+                """,
+                Map.of("videoId", videoId),
+                (rs, rowNum) -> new AnalysisRiskIssue(
+                        rs.getLong("id"),
+                        rs.getString("hazard"),
+                        rs.getString("risk_level"),
+                        rs.getString("risk_type"),
+                        rs.getString("image_url"),
+                        rs.getString("bbox") == null ? null : objectMapper.readValue(
+                                rs.getString("bbox"), new TypeReference<Map<String, Double>>() {})
                 )
         );
     }
