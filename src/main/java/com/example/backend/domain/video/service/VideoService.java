@@ -92,7 +92,8 @@ public class VideoService {
                 zone.facilities().add(
                         new VideoDtos.FacilityOption(
                                 row.facilityId(),
-                                row.facilityName()
+                                row.facilityName(),
+                                row.facilityEngName()
                         )
                 );
             }
@@ -327,6 +328,24 @@ public class VideoService {
         var metadata = metadataRepository.findAll(List.of(videoId));
 
         return toItem(row, metadata.get(videoId));
+    }
+
+    public VideoDtos.AnalysisResponse getAnalysis(String loginId, Long videoId) {
+        var video = findVideo(loginId, videoId);
+        String status = Objects.requireNonNullElse(video.status(), "PENDING");
+        String error = null;
+        if ("FAILED".equals(status)) {
+            var metadata = metadataRepository.findAll(List.of(videoId)).get(videoId);
+            error = metadata == null ? null : metadata.analysisError();
+        }
+        var risks = "COMPLETED".equals(status)
+                ? repository.findAnalysisRisks(videoId).stream()
+                        .map(risk -> new VideoDtos.AnalysisRiskIssue(
+                                risk.riskId(), risk.hazard(), risk.riskLevel(),
+                                risk.riskType(), resolveUrl(risk.imageUrl()), risk.bbox()))
+                        .toList()
+                : List.<VideoDtos.AnalysisRiskIssue>of();
+        return new VideoDtos.AnalysisResponse(videoId, status, error, risks);
     }
 
     public VideoDtos.UploadResponse retry(
