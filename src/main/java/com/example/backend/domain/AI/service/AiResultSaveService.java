@@ -24,6 +24,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -436,6 +437,9 @@ public class AiResultSaveService {
         Map<String, Double> bbox = readBbox(
                 detection.get("bbox")
         );
+        String displayRiskLevel = parseDisplayRiskLevel(
+                text(assessment, "display_risk_level")
+        );
 
         SavedItem existing = findExisting(
                 request.videoId(),
@@ -448,17 +452,19 @@ public class AiResultSaveService {
         if (existing != null) {
             String imageKey = text(scene, "image_url");
 
-            if (imageKey != null) {
+            if (imageKey != null || displayRiskLevel != null) {
                 RiskIssue existingRisk = riskRepository
                         .findById(existing.riskId())
                         .orElseThrow(() -> invalidResponse(
                                 "기존 위험을 찾을 수 없습니다."
                         ));
 
-                existingRisk.updateRepresentativeImage(
-                        imageKey,
-                        bbox
-                );
+                if (imageKey != null) {
+                    existingRisk.updateRepresentativeImage(imageKey, bbox);
+                }
+                if (displayRiskLevel != null) {
+                    existingRisk.updateDisplayRiskLevel(displayRiskLevel);
+                }
             }
             return existing;
         }
@@ -505,6 +511,7 @@ public class AiResultSaveService {
                 location
         );
 
+        risk.updateDisplayRiskLevel(displayRiskLevel);
         risk.updateRepresentativeImage(
                 text(scene, "image_url"),
                 bbox
@@ -664,6 +671,20 @@ public class AiResultSaveService {
         }
 
         return result;
+    }
+
+    private String parseDisplayRiskLevel(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        String normalized = value.strip().toUpperCase(Locale.ROOT);
+        return switch (normalized) {
+            case "HIGH", "MEDIUM", "LOW" -> normalized;
+            default -> throw invalidResponse(
+                    "지원하지 않는 display_risk_level: " + value
+            );
+        };
     }
 
     private RiskLevel parseRiskLevel(String value) {

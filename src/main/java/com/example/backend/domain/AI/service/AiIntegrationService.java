@@ -1,13 +1,15 @@
 package com.example.backend.domain.AI.service;
 
 import com.example.backend.domain.AI.dto.AiRequests;
+import com.example.backend.global.storage.S3StorageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import com.example.backend.global.storage.S3StorageService;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
@@ -25,6 +27,8 @@ import java.util.UUID;
 
 @Service
 public class AiIntegrationService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiIntegrationService.class);
 
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
@@ -115,13 +119,22 @@ public class AiIntegrationService {
                     assessRequest
             );
 
-            if (!assessment.path("assessments").isArray()) {
+            JsonNode assessments = assessment.path("assessments");
+            if (!assessments.isArray()) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_GATEWAY,
                         "LLM 응답에 assessments 배열이 없습니다."
                 );
             }
 
+            log.info(
+                    "AI /assess 응답 수신: videoId={}, requestAssessmentId={}, display_risk_level={}",
+                    request.videoId(), assessRequest.get("assessment_id"),
+                    assessments.valueStream()
+                            .map(item -> item.path("display_risk_level"))
+                            .map(level -> level.isString() ? level.toString() : level.getNodeType().name())
+                            .toList()
+            );
             assessmentResults.add(assessment);
         }
 

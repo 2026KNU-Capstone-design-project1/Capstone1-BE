@@ -38,7 +38,8 @@ public class HighRiskAlertService {
         try {
             List<String> hazards = riskRepository.findAllById(event.riskIds())
                     .stream()
-                    .filter(risk -> risk.getRiskLevel() == RiskLevel.HIGH)
+                    .filter(risk -> risk.getRiskLevel() == RiskLevel.HIGH
+                            || RiskLevel.HIGH.name().equals(risk.getDisplayRiskLevel()))
                     .map(RiskIssue::getHazard)
                     .toList();
 

@@ -1,5 +1,6 @@
 package com.example.backend.domain.video.dto;
 
+import com.fasterxml.jackson.annotation.JsonGetter;
 import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
@@ -30,10 +31,32 @@ public final class VideoDtos {
             Long riskId,
             String hazard,
             String riskLevel,
+            String displayRiskLevel,
             String riskType,
             String imageUrl,
             Map<String, Double> bbox
-    ) {}
+    ) {
+        public AnalysisRiskIssue(
+                Long riskId,
+                String hazard,
+                String riskLevel,
+                String riskType,
+                String imageUrl,
+                Map<String, Double> bbox
+        ) {
+            this(riskId, hazard, riskLevel, null, riskType, imageUrl, bbox);
+        }
+
+        @JsonGetter("risk_level")
+        public String jsonRiskLevel() {
+            return riskLevel;
+        }
+
+        @JsonGetter("display_risk_level")
+        public String jsonDisplayRiskLevel() {
+            return displayRiskLevel;
+        }
+    }
 
     public record AnalysisResponse(
             Long videoId,

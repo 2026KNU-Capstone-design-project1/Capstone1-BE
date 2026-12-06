@@ -396,7 +396,7 @@ public class VideoRepository {
     public List<AnalysisRiskIssue> findAnalysisRisks(Long videoId) {
         return jdbc.query(
                 """
-                SELECT DISTINCT r.id, r.hazard, r.risk_level,
+                SELECT DISTINCT r.id, r.hazard, r.risk_level, r.display_risk_level,
                                 r.risk_type, r.image_url, r.bbox
                 FROM risk_frames frame
                 JOIN risk_detections d ON d.risk_frame_id = frame.id
@@ -409,6 +409,7 @@ public class VideoRepository {
                         rs.getLong("id"),
                         rs.getString("hazard"),
                         rs.getString("risk_level"),
+                        rs.getString("display_risk_level"),
                         rs.getString("risk_type"),
                         rs.getString("image_url"),
                         rs.getString("bbox") == null ? null : objectMapper.readValue(
