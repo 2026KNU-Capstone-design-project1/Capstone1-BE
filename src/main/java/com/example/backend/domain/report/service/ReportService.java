@@ -275,6 +275,7 @@ public class ReportService {
                 report.getSafetyStep(),
                 report.getLegalBasis(),
                 risk.getRiskLevel() == null ? null : risk.getRiskLevel().name(),
+                risk.getDisplayRiskLevel(),
                 report.getCreatedAt(),
                 imageUrl,
                 BboxResponse.from(risk.getBbox())

@@ -1,5 +1,6 @@
 package com.example.backend.domain.report.repository;
 import com.example.backend.domain.report.entity.Report;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
@@ -14,9 +15,20 @@ public interface ReportRepository extends JpaRepository<Report, Long>
             String getLocation();
             String getRiskType();
             String getRiskLevel();
+            String getDisplayRiskLevel();
             String getAnalysisPeriod();
             Long getIncludedRiskCount();
             String getCreatedAt();
+
+            @JsonGetter("risk_level")
+            default String jsonRiskLevel() {
+                return getRiskLevel();
+            }
+
+            @JsonGetter("display_risk_level")
+            default String jsonDisplayRiskLevel() {
+                return getDisplayRiskLevel();
+            }
     }
 
     @Query(value = """
@@ -27,6 +39,7 @@ public interface ReportRepository extends JpaRepository<Report, Long>
                    CASE WHEN r.report_type = 'INDIVIDUAL' THEN linked.location END AS "location",
                    CASE WHEN r.report_type = 'INDIVIDUAL' THEN linked.risk_type END AS "riskType",
                    CASE WHEN r.report_type = 'INDIVIDUAL' THEN linked.risk_level END AS "riskLevel",
+                   CASE WHEN r.report_type = 'INDIVIDUAL' THEN linked.display_risk_level END AS "displayRiskLevel",
                    CASE WHEN r.report_type = 'COLLECTION'THEN to_char(month.start_at - interval '1 month', 'YYYY.MM.DD')
                              || '~' ||
                              to_char(month.start_at - interval '1 day', 'YYYY.MM.DD')
@@ -41,7 +54,8 @@ public interface ReportRepository extends JpaRepository<Report, Long>
                         max(risk.hazard) AS hazard,
                         max(risk.location) AS location,
                         max(risk.risk_type) AS risk_type,
-                        max(risk.risk_level) AS risk_level
+                        max(risk.risk_level) AS risk_level,
+                        max(risk.display_risk_level) AS display_risk_level
                  FROM report_risk_issues link
                  LEFT JOIN risks_issue risk ON risk.id = link.risk_issue_id
                  WHERE link.report_id = r.id

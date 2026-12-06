@@ -13,4 +13,5 @@ public class RiskSum {
     String zoneName;
     String facilityName;
     String level;
+    String displayRiskLevel;
 }

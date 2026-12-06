@@ -34,6 +34,9 @@ public class RiskIssue {
     @Column(name = "risk_level", length = 255)
     private RiskLevel riskLevel;
 
+    @Column(name = "display_risk_level", columnDefinition = "varchar")
+    private String displayRiskLevel;
+
     @Column(name = "first_detected_ms")
     private Long firstDetectedMs;
 
@@ -141,6 +144,14 @@ public class RiskIssue {
 
     public RiskLevel getRiskLevel() {
         return riskLevel;
+    }
+
+    public String getDisplayRiskLevel() {
+        return displayRiskLevel;
+    }
+
+    public void updateDisplayRiskLevel(String displayRiskLevel) {
+        this.displayRiskLevel = displayRiskLevel;
     }
 
     public Long getFirstDetectedMs() {

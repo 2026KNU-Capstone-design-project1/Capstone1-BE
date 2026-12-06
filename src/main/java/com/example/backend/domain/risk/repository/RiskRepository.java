@@ -14,7 +14,7 @@ public interface RiskRepository extends JpaRepository<RiskIssue, Long>
 {
     @Query("""
             SELECT new com.example.backend.domain.worker.dto.WorkerRiskResponse(
-                risk.id, risk.hazard, zone.name, facility.name, risk.riskLevel
+                risk.id, risk.hazard, zone.name, facility.name, risk.riskLevel, risk.displayRiskLevel, risk.status
             )
             FROM RiskIssue risk
             JOIN User assignee ON assignee.id = risk.userId
@@ -124,7 +124,8 @@ public interface RiskRepository extends JpaRepository<RiskIssue, Long>
         r.hazard,
         z.name AS zoneName,
         f.name AS facilityName,
-        r.risk_level AS level
+        r.risk_level AS level,
+        r.display_risk_level AS "displayRiskLevel"
     FROM risks_issue r
     JOIN facilities f ON f.id = r.facility_id
     JOIN zones z ON z.id = f.zone_id
@@ -175,7 +176,8 @@ public interface RiskRepository extends JpaRepository<RiskIssue, Long>
     RiskSum findMostPriorRisk(@Param("loginId") String loginId);
 
     @Query(value = """
-    select r.id, r.hazard, z.name as zoneName, f.name as facilityName, r.risk_level as level
+    select r.id, r.hazard, z.name as zoneName, f.name as facilityName,
+           r.risk_level as level, r.display_risk_level as "displayRiskLevel"
         from risks_issue r
         join facilities f on f.id=r.facility_id
         join zones z on z.id=f.zone_id

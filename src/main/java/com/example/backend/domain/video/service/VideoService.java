@@ -342,6 +342,7 @@ public class VideoService {
                 ? repository.findAnalysisRisks(videoId).stream()
                         .map(risk -> new VideoDtos.AnalysisRiskIssue(
                                 risk.riskId(), risk.hazard(), risk.riskLevel(),
+                                risk.displayRiskLevel(),
                                 risk.riskType(), resolveUrl(risk.imageUrl()), risk.bbox()))
                         .toList()
                 : List.<VideoDtos.AnalysisRiskIssue>of();
