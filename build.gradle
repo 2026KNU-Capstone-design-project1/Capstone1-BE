@@ -36,6 +36,7 @@ dependencies {
 	implementation platform('software.amazon.awssdk:bom:2.57.4')
 	implementation 'software.amazon.awssdk:s3'
 	implementation 'com.anthropic:anthropic-java:3.7.0'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 }
 
 tasks.named('test') {
