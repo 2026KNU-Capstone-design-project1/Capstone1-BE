@@ -33,6 +33,13 @@ cloud:
     region:
       static: ${AWS_REGION:ap-southeast-2}
 
+springdoc:
+  # nginx가 /api/만 백엔드로 넘기므로 Swagger도 /api 아래에 둔다
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /api/swagger-ui.html
+
 coolsms:
   api-key: ${COOLSMS_API_KEY:}
   api-secret: ${COOLSMS_API_SECRET:}

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -17,6 +18,8 @@ import java.util.Map;
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 @OpenAPIDefinition(
         info = @Info(title = "Backend API", version = "v1"),
+        // 접속한 주소(https 도메인/로컬) 그대로 요청하도록 상대 경로로 고정
+        servers = @Server(url = "/"),
         security = @SecurityRequirement(name = "bearerAuth")
 )
 public class OpenApiConfig {
