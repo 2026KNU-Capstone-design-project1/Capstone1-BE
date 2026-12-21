@@ -1,0 +1,54 @@
+jwt:
+    expiration: 3600000
+    secret: ${JWT_TOKEN}
+spring:
+    datasource:
+        driver-class-name: org.postgresql.Driver
+        password: ${DB_PASSWORD}
+        url: ${DB_URL}
+        username: ${DB_USERNAME}
+        hikari:
+            maximum-pool-size: 3
+            minimum-idle: 1
+    jpa:
+        hibernate:
+            ddl-auto: update
+        properties:
+            hibernate:
+                format_sql: true
+        show-sql: true
+    servlet:
+        multipart:
+            max-file-size: 1GB
+            max-request-size: 1100MB
+cloud:
+  aws:
+    s3:
+      bucket: ${S3_BUCKET:virnect-safety-assets-2026}
+      presigned-url-expiration: 10m
+      path:
+        detection: detections
+        risk-thumbnail: risk-thumbnails
+        video: videos
+    region:
+      static: ${AWS_REGION:ap-southeast-2}
+
+springdoc:
+  # nginx가 /api/만 백엔드로 넘기므로 Swagger도 /api 아래에 둔다
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /api/swagger-ui.html
+
+coolsms:
+  api-key: ${COOLSMS_API_KEY:}
+  api-secret: ${COOLSMS_API_SECRET:}
+  sender: ${COOLSMS_SENDER:}
+
+anthropic:
+  model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
+
+ai:
+  preprocess-base-url: ${AI_PREPROCESS_BASE_URL:}
+  llm-base-url: ${AI_LLM_BASE_URL:}
+  request-timeout-seconds: ${AI_REQUEST_TIMEOUT_SECONDS:300}
